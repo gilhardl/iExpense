@@ -8,14 +8,46 @@
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var modelData = ExpensesModelData()
+    
+    @State private var showingAddExpenseSheet = false
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        NavigationView {
+            List {
+                ForEach(modelData.expenses, id: \.id) { expense in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(expense.name)
+                                .font(.headline)
+                            Text(expense.kind.rawValue)
+                        }
+                        
+                        Spacer()
+                        
+                        Text("\(expense.amount, format: .currency(code: Locale.current.currency?.identifier ?? "USD"))")
+                    }
+                }
+                .onDelete(perform: removeExpenses)
+            }
+            .navigationTitle("iExpense")
+            .toolbar {
+                Button {
+                    showingAddExpenseSheet = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+            }
+            .sheet(isPresented: $showingAddExpenseSheet) {
+                AddExpense(
+                    modelData: modelData
+                )
+            }
         }
-        .padding()
+    }
+
+    func removeExpenses(at offsets: IndexSet) {
+        modelData.expenses.remove(atOffsets: offsets)
     }
 }
 
